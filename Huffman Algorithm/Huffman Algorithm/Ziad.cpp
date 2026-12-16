@@ -13,3 +13,4 @@ struct TreeNode
 		left = right = NULL;
 	}
 };
+// constructor the tree node with data

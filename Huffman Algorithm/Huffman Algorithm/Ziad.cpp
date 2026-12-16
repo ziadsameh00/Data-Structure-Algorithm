@@ -1,6 +1,4 @@
 #include <stdio.h>
-
-
 template <typename TYPE>
 struct TreeNode
 {
@@ -13,4 +11,5 @@ struct TreeNode
 		left = right = NULL;
 	}
 };
+printf("hello");
 

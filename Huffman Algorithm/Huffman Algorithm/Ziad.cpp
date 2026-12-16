@@ -11,6 +11,5 @@ struct TreeNode
 		left = right = NULL;
 	}
 };
-printf("hello");
-printf("hi");
+
 

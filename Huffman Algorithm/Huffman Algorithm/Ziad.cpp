@@ -12,4 +12,5 @@ struct TreeNode
 	}
 };
 printf("hello");
+printf("hi");
 

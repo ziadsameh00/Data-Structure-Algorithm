@@ -1,15 +1,17 @@
-#include <stdio.h>
+#include <iostream>
+using namespace std;
+
 template <typename TYPE>
 struct TreeNode
 {
-	TYPE data;
+	unsigned char ch;
+	TYPE freq;
 	TreeNode<TYPE>* left, * right;
 
-	TreeNode(TYPE data)
+	TreeNode(TYPE freq)
 	{
-		this->data = data;
+		ch = 0;
+		this->freq = freq;
 		left = right = NULL;
 	}
 };
-
-

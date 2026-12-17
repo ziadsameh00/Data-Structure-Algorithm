@@ -15,3 +15,13 @@ struct TreeNode
 		left = right = NULL;
 	}
 };
+struct LinkedListNode
+{
+	TreeNode<int>* treeNode;
+	LinkedListNode* next;
+	LinkedListNode(TreeNode<int>* treeNode)
+	{
+		this->treeNode = treeNode;
+		next = NULL;
+	}
+};

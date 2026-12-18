@@ -31,12 +31,12 @@ class SortedLinkedList
 {
 	LinkedListNode* header;
 public:
-	//constructor
+	//CONSTRUCTOR
 	SortedLinkedList()
 	{
 		header = NULL;
 	}
-	//destructor
+	//DESTRUCTOR
 	~SortedLinkedList()
 	{
 		LinkedListNode* it = header;
@@ -47,7 +47,17 @@ public:
 			delete temp;
 		}
 	}
-
+	TreeNode<int>* removeFirst() {
+		if (header == NULL) 
+			return NULL;
+		//CREATE A POINTER (temp) TO THE FIRST NODE IN THE LINKEDLIST
+		LinkedListNode* temp = header;
+		TreeNode<int>* minTreeNode = header->treeNode;
+		header = header->next;
+		delete temp;
+		//RETURN THE FIRST NODE WITH THE LOWEST FREQUENCY
+		return minTreeNode;
+	 }
 	void insertsorted(TreeNode<int>* data)
 	{
 		LinkedListNode* newNode = new LinkedListNode(data);

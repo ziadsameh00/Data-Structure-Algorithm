@@ -50,7 +50,7 @@ public:
 		}
 	}
 
-	TreeNode<int>* removeFirst() 
+	TreeNode<int>* removeFirst()
 	{
 
 		if (header == NULL)
@@ -88,7 +88,7 @@ public:
 
 };
 
-void main() 
+void main()
 {
 
 }

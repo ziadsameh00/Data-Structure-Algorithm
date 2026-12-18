@@ -29,7 +29,7 @@ class SortedLinkedList
 {
 	LinkedListNode* header;
 public:
-	Sorted LinkedList()
+	SortedLinkedList()
 	{
 		header = NULL;
 	}

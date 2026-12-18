@@ -67,7 +67,7 @@ public:
 		it->next = newNode;
 	}
 };
-void main() 
+void main()
 {
 
 }

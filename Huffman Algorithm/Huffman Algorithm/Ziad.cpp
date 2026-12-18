@@ -4,10 +4,11 @@ using namespace std;
 template <typename TYPE>
 struct TreeNode
 {
+	//unsigned char makes the char to take values from 0 to 255 without any negative values
 	unsigned char ch;
 	TYPE freq;
 	TreeNode<TYPE>* left, * right;
-
+	//constructor
 	TreeNode(TYPE freq, unsigned char ch = 0)
 	{
 		this->ch = ch;
@@ -20,6 +21,7 @@ struct LinkedListNode
 {
 	TreeNode<int>* treeNode;
 	LinkedListNode* next;
+	//constructor
 	LinkedListNode(TreeNode<int>* treeNode)
 	{
 		this->treeNode = treeNode;
@@ -48,6 +50,22 @@ public:
 		}
 	}
 
+	TreeNode<int>* removeFirst() 
+	{
+
+		if (header == NULL)
+			return NULL;
+
+		// create a pointer (temp) to the first node in the linkedlist
+		LinkedListNode* temp = header;
+		TreeNode<int>* minTreeNode = header->treeNode;
+		header = header->next;
+		delete temp;
+
+		//return the first one with the lowest frequency
+		return minTreeNode;
+	}
+
 	void insertsorted(TreeNode<int>* data)
 	{
 		LinkedListNode* newNode = new LinkedListNode(data);
@@ -66,6 +84,8 @@ public:
 		newNode->next = it->next;
 		it->next = newNode;
 	}
+
+
 };
 
 void main() 

@@ -67,7 +67,39 @@ public:
 		it->next = newNode;
 	}
 };
-void main()
+struct LinkedListNode
 {
-
-}
+	TreeNode<int>* treeNode;
+	LinkedListNode* next;
+	LinkedListNode(TreeNode<int>* treeNode)
+	{
+		this->treeNode = treeNode;
+		next = NULL;
+	}
+};
+class SortedLinkedList
+{
+	LinkedListNode* header;
+public:
+	SortedLinkedList()
+	{
+		header = NULL;
+	}
+	void insertsorted(TreeNode<int>* data)
+	{
+		LinkedListNode* newNode = new LinkedListNode(data);
+		if (header == NULL || data->freq < header->treeNode->freq)
+		{
+			newNode->next = header;
+			header = newNode;
+			return;
+		}
+		LinkedListNode* it = header;
+		while (it->next != NULL && it->next->treeNode->freq < data->freq)
+		{
+			it = it->next;
+		}
+		newNode->next = it->next;
+		it->next = newNode;
+	}
+};

@@ -4,19 +4,19 @@ using namespace std;
 template <typename TYPE>
 struct TreeNode
 {
-	unsigned char ch;
+	unsigned char ch; // MUST BE POSTIVE (0-255) CHARACTER  
 	TYPE freq;
 	TreeNode<TYPE>* left, * right;
 
 	TreeNode(TYPE freq, unsigned char ch = 0)
 	{
-		this->ch = ch;
+		this->ch = ch;  // ADDING (THIS) TO AVOID SAME NAME IN THE TREE
 		this->freq = freq;
 		left = right = NULL;
 	}
 };
 
-struct LinkedListNode
+struct LinkedListNode   // GIVING ADDRESS OF THE TREE NODE TO THE LINKED LIST NODE
 {
 	TreeNode<int>* treeNode;
 	LinkedListNode* next;
@@ -27,7 +27,7 @@ struct LinkedListNode
 	}
 };
 
-class SortedLinkedList
+class SortedLinkedList  // NAME OF THE CLASS 
 {
 	LinkedListNode* header;
 public:
@@ -47,7 +47,7 @@ public:
 			delete temp;
 		}
 	}
-	TreeNode<int>* removeFirst() {
+	TreeNode<int>* removeFirst() { //FUNCTION TO REMOVE FIRST NODE AND TO LOWER THE FREQUENCY
 		if (header == NULL) 
 			return NULL;
 		//CREATE A POINTER (temp) TO THE FIRST NODE IN THE LINKEDLIST
@@ -78,7 +78,7 @@ public:
 	}
 };
 
-void main() 
+void main()		
 {
 
 }

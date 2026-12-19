@@ -4,10 +4,11 @@ using namespace std;
 template <typename TYPE>
 struct TreeNode
 {
-	unsigned char ch; // MUST BE POSTIVE (0-255) CHARACTER  
+	//unsigned char makes the char to take values from 0 to 255 without any negative values
+	unsigned char ch;
 	TYPE freq;
 	TreeNode<TYPE>* left, * right;
-
+	//constructor
 	TreeNode(TYPE freq, unsigned char ch = 0)
 	{
 		this->ch = ch;  // ADDING (THIS) TO AVOID SAME NAME IN THE TREE
@@ -20,6 +21,7 @@ struct LinkedListNode   // GIVING ADDRESS OF THE TREE NODE TO THE LINKED LIST NO
 {
 	TreeNode<int>* treeNode;
 	LinkedListNode* next;
+	//constructor
 	LinkedListNode(TreeNode<int>* treeNode)
 	{
 		this->treeNode = treeNode;
@@ -31,12 +33,12 @@ class SortedLinkedList  // NAME OF THE CLASS
 {
 	LinkedListNode* header;
 public:
-	//CONSTRUCTOR
+	//constructor
 	SortedLinkedList()
 	{
 		header = NULL;
 	}
-	//DESTRUCTOR
+	//destructor
 	~SortedLinkedList()
 	{
 		LinkedListNode* it = header;
@@ -47,17 +49,20 @@ public:
 			delete temp;
 		}
 	}
-	TreeNode<int>* removeFirst() { //FUNCTION TO REMOVE FIRST NODE AND TO LOWER THE FREQUENCY
+	TreeNode<int>* removeFirst() {
 		if (header == NULL) 
 			return NULL;
-		//CREATE A POINTER (temp) TO THE FIRST NODE IN THE LINKEDLIST
+
+		// create a pointer (temp) to the first node in the linkedlist
 		LinkedListNode* temp = header;
 		TreeNode<int>* minTreeNode = header->treeNode;
 		header = header->next;
 		delete temp;
-		//RETURN THE FIRST NODE WITH THE LOWEST FREQUENCY
+
+		//return the first one with the lowest frequency
 		return minTreeNode;
-	 }
+	}
+
 	void insertsorted(TreeNode<int>* data)
 	{
 		LinkedListNode* newNode = new LinkedListNode(data);
@@ -76,9 +81,11 @@ public:
 		newNode->next = it->next;
 		it->next = newNode;
 	}
+
+
 };
 
-void main()		
+void main() 
 {
 
 }

@@ -50,7 +50,7 @@ public:
 		}
 	}
 	TreeNode<int>* removeFirst() {
-		if (header == NULL) 
+		if (header == NULL)
 			return NULL;
 
 		// create a pointer (temp) to the first node in the linkedlist
@@ -85,8 +85,7 @@ public:
 
 };
 
-void main() 
+void main()
 {
 
 }
-

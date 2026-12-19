@@ -8,6 +8,7 @@ struct TreeNode
 	unsigned char ch;
 	TYPE freq;
 	TreeNode<TYPE>* left, * right;
+
 	//constructor
 	TreeNode(TYPE freq, unsigned char ch = 0)
 	{
@@ -21,6 +22,7 @@ struct LinkedListNode   // GIVING ADDRESS OF THE TREE NODE TO THE LINKED LIST NO
 {
 	TreeNode<int>* treeNode;
 	LinkedListNode* next;
+
 	//constructor
 	LinkedListNode(TreeNode<int>* treeNode)
 	{
@@ -33,11 +35,13 @@ class SortedLinkedList  // NAME OF THE CLASS
 {
 	LinkedListNode* header;
 public:
+
 	//constructor
 	SortedLinkedList()
 	{
 		header = NULL;
 	}
+
 	//destructor
 	~SortedLinkedList()
 	{
@@ -49,7 +53,9 @@ public:
 			delete temp;
 		}
 	}
-	TreeNode<int>* removeFirst() {
+
+	TreeNode<int>* removeFirst() 
+	{
 		if (header == NULL) 
 			return NULL;
 
@@ -82,7 +88,25 @@ public:
 		it->next = newNode;
 	}
 
+	//if the linked list is empty
+	//NULL
+	bool isEmpty()
+	{
+		if (header == NULL)
+			return true;
 
+		return false;
+	}
+
+	//if the the linked list has only one node
+	//1->NULL
+	bool HasOneNode() 
+	{
+		if (header != NULL && header->next == NULL)
+			return true;
+
+		return false;
+	}
 };
 
 void main() 

@@ -109,7 +109,45 @@ public:
 	}
 };
 
-void main()
+TreeNode<int>* BuildHuffmanTree(int freq[]) 
 {
+	SortedLinkedList l;
 
+	for (int i = 0; i < 256; i++) 
+	{
+		if (freq[i] > 0) 
+		{
+			TreeNode<int>* leaf = new TreeNode<int>(freq[i], (unsigned char)i);
+			l.insertsorted(leaf);
+		}
+	}
+
+	//case 1 if the file is empty
+	if (l.isEmpty())
+	{
+		return NULL;
+	}
+
+	//case 2 if the file has only one character
+	while (!l.HasOneNode())
+	{
+		TreeNode<int>* left = l.removeFirst();
+		TreeNode<int>* right = l.removeFirst();
+
+		//create a new parent node with the sum of the freq of the two nodes
+		TreeNode<int>* parent = new TreeNode<int>(left->freq + right->freq);
+		parent->left = left;
+		parent->right = right;
+
+		l.insertsorted(parent);
+	}
+
+	//return the root of the tree
+	return l.removeFirst();  
 }
+
+void main() 
+{
+	
+}
+

@@ -1,4 +1,6 @@
 #include <iostream>
+#include<string>
+
 using namespace std;
 
 template <typename TYPE>
@@ -73,14 +75,14 @@ public:
 	{
 		LinkedListNode* newNode = new LinkedListNode(data);
 		// 1->5->NULL                  5->NULL
-		if (header == NULL || data->freq < header->treeNode->freq)
+		if (header == NULL || data->freq <= header->treeNode->freq)
 		{
 			newNode->next = header;
 			header = newNode;
 			return;
 		}
 		LinkedListNode* it = header;
-		while (it->next != NULL && it->next->treeNode->freq <= data->freq)
+		while (it->next != NULL && it->next->treeNode->freq < data->freq)
 		{
 			it = it->next;
 		}
@@ -144,6 +146,24 @@ TreeNode<int>* BuildHuffmanTree(int freq[])
 
 	//return the root of the tree
 	return l.removeFirst();  
+}
+
+void generateCodes(TreeNode<int>* root, string currentCode, string codes[]) 
+{
+	//the tree is empty
+	if (root == NULL)
+		return;
+
+	//if there is a root with no childs
+	if (currentCode == "")
+		codes[root->ch] = "0";
+	//if the root has childs
+	else
+		codes[root->ch] = currentCode;
+
+	//recurssion to the left and right childs of the root
+	generateCodes(root->left, currentCode + "0", codes);
+	generateCodes(root->right, currentCode + "1", codes);
 }
 
 void main() 

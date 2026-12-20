@@ -214,7 +214,20 @@ bool compressFile(string inputFilename, iny freq[], string outputFilename, int f
 		cout << "Error:Could not create output file" << outputFilename << endl;
 		inFile.close();
 		return false;
+
+
 	}
+	int uniqueCount = 0;
+	int totalChars = 0;
+	for (int = 0; i < 256; i++)
+	{
+		if (freq[i] > 0)
+		{
+			uniqueCount++;
+			totalChars += freq[i];
+		}
+	}
+
 }
 void main() 
 {

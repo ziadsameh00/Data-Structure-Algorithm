@@ -200,7 +200,7 @@ bool countFreq(string filename, int freq[])
 	inFile.close();
 	return true;
 }
-
+print
 void main() 
 {
 	

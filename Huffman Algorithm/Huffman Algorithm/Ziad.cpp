@@ -239,6 +239,28 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 			outFile.write((char*)&freq, sizeof(freq[i]));
 		}
 	}
+	unsigned char buffer = 0;
+	int bitCount = 0;
+	char ch;
+	while (inFile.get(ch))
+	{
+		string code = ArrCodes[(unsigned char)ch];
+		for (int i = 0; i < code.length(); i++)
+		{
+			buffer = buffer << 1;
+			if (code[i] == '1')
+			{
+				buffer = buffer | 1;
+			}
+			bitCount++;
+			if (bitCount == 8)
+			{
+				outFile.write((char*)&buffer, sizeof(buffer));
+				buffer = 0;
+				bitCount = 0;
+			}
+		}
+	}
 
 }
 void main() 

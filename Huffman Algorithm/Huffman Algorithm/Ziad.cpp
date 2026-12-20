@@ -200,6 +200,22 @@ bool countFreq(string filename, int freq[])
 	inFile.close();
 	return true;
 }
+bool compressFile(string inputFilename, iny freq[], string outputFilename, int freq[], string ArrCodes[])
+{
+	ifstream inFile(inputFilename, ios::binary);
+	if (!inFile.is_open())
+	{
+		cout << "Error:Couldnot open input file" << inputFilename << endl;
+		return false;
+	}
+	ofstream outFile(outputFilename, ios::binary);
+	if (!outFile.is_open())
+	{
+		cout << "Error:Could not create output file" << outputFilename << endl;
+		inFile.close();
+		return false;
+	}
+}
 void main() 
 {
 	

@@ -261,7 +261,14 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 			}
 		}
 	}
-
+	if (bitCount > 0)
+	{
+		buffer = buffer << (8 - bitCount);
+		outFile.write((char*)&buffer, sizeof(buffer));
+	}
+	inFile.close();
+	outFile.close();
+	return true;
 }
 void main() 
 {

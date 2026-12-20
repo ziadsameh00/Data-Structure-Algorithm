@@ -159,12 +159,17 @@ void generateCodes(TreeNode<int>* root, string currentCode, string ArrCodes[])
 	if (root == NULL)  
 		return;
 
-	//if there is a root with no childs
-	if (currentCode == "")
-		ArrCodes[root->ch] = "0";
-	//if the root has childs
-	else
-		ArrCodes[root->ch] = currentCode;
+	//this node hold an actual character and not a parent node
+	if (root->left == NULL && root->right == NULL)
+	{
+		//if there is a root with no childs
+		if (currentCode == "")
+			ArrCodes[(unsigned char)root->ch] = "0";
+		//if the root has childs
+		else
+			ArrCodes[(unsigned char)root->ch] = currentCode;
+		return; //stops early since we reached a leaf node     *(optional)*
+	}
 
 	//recurssion to the left and right childs of the root
 	generateCodes(root->left, currentCode + "0", ArrCodes);

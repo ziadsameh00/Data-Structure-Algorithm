@@ -1,7 +1,8 @@
-#include <iostream>
-#include<string>
+#include <iostream>  //for input and output (cin, cout)
+#include<string>  //to declare string variables
+#include<fstream>  //from reading and writing files (ifstream, ofstream)
 
-using namespace std;
+using namespace std; //to use C++ standard library without using std::
 
 template <typename TYPE>
 struct TreeNode
@@ -56,6 +57,7 @@ public:
 		}
 	}
 
+	//function to remove the first node in the linked list and return its tree node
 	TreeNode<int>* removeFirst() 
 	{
 		if (header == NULL) 
@@ -71,6 +73,7 @@ public:
 		return minTreeNode;
 	}
 
+	//function to insert a new node in the linked list in a sorted way
 	void insertsorted(TreeNode<int>* data)
 	{
 		LinkedListNode* newNode = new LinkedListNode(data);
@@ -102,7 +105,7 @@ public:
 
 	//if the the linked list has only one node
 	//1->NULL
-	bool HasOneNode() 
+	bool hasOneNode() 
 	{
 		if (header != NULL && header->next == NULL)
 			return true;
@@ -111,7 +114,8 @@ public:
 	}
 };
 
-TreeNode<int>* BuildHuffmanTree(int freq[]) 
+//function to build the huffman tree from the frequency array
+TreeNode<int>* buildHuffmanTree(int freq[]) 
 {
 	SortedLinkedList l;
 
@@ -131,7 +135,7 @@ TreeNode<int>* BuildHuffmanTree(int freq[])
 	}
 
 	//case 2 if the file has only one character
-	while (!l.HasOneNode())
+	while (!l.hasOneNode())
 	{
 		TreeNode<int>* left = l.removeFirst();
 		TreeNode<int>* right = l.removeFirst();
@@ -148,26 +152,51 @@ TreeNode<int>* BuildHuffmanTree(int freq[])
 	return l.removeFirst();  
 }
 
-void generateCodes(TreeNode<int>* root, string currentCode, string codes[]) 
+//function to generate the codes for each character in the tree
+void generateCodes(TreeNode<int>* root, string currentCode, string ArrCodes[]) 
 {
 	//the tree is empty
-	if (root == NULL)
+	if (root == NULL)  
 		return;
 
 	//if there is a root with no childs
 	if (currentCode == "")
-		codes[root->ch] = "0";
+		ArrCodes[root->ch] = "0";
 	//if the root has childs
 	else
-		codes[root->ch] = currentCode;
+		ArrCodes[root->ch] = currentCode;
 
 	//recurssion to the left and right childs of the root
-	generateCodes(root->left, currentCode + "0", codes);
-	generateCodes(root->right, currentCode + "1", codes);
+	generateCodes(root->left, currentCode + "0", ArrCodes);
+	generateCodes(root->right, currentCode + "1", ArrCodes);
+}
+
+//bool function to count the frequency of each character in the file
+bool countFreq(string filename, int freq[]) 
+{
+	//open the file in binary mode
+	ifstream inFile(filename, ios::binary);
+
+	//error message if the file is not opened
+	if (!inFile.is_open()) 
+	{
+		cout << "Error: Could not open the file " << filename << endl;
+		return false;
+	}
+	
+	//declare ch to read characters from the file and count their frequency
+	char ch;
+	while (inFile.get(ch)) 
+	{
+		freq[(unsigned char)ch]++;
+	}
+
+	//close the file
+	inFile.close();
+	return true;
 }
 
 void main() 
 {
 	
 }
-

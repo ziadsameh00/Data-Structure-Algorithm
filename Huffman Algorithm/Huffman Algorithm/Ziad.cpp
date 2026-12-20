@@ -200,7 +200,7 @@ bool countFreq(string filename, int freq[])
 	inFile.close();
 	return true;
 }
-bool compressFile(string inputFilename, iny freq[], string outputFilename, int freq[], string ArrCodes[])
+bool compressFile(string inputFilename, string outputFilename, int freq[], string ArrCodes[])
 {
 	ifstream inFile(inputFilename, ios::binary);
 	if (!inFile.is_open())
@@ -219,12 +219,24 @@ bool compressFile(string inputFilename, iny freq[], string outputFilename, int f
 	}
 	int uniqueCount = 0;
 	int totalChars = 0;
-	for (int = 0; i < 256; i++)
+	for (int i= 0; i < 256; i++)
 	{
 		if (freq[i] > 0)
 		{
 			uniqueCount++;
 			totalChars += freq[i];
+		}
+	}
+	outFile.write((char*)&uniqueCount, sizeof(uniqueCount));
+	outFile.write((char*)&totalChars, sizeof(totalChars));
+	
+	for (int i = 0; i < 256; i++)
+	{
+		if (freq[i] > 0)
+		{
+			unsigned char ch = (unsigned char)i;
+			outFile.write((char*)&ch, sizeof(ch));
+			outFile.write((char*)&freq, sizeof(freq[i]));
 		}
 	}
 

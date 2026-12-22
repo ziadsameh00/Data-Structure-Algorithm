@@ -175,7 +175,15 @@ void generateCodes(TreeNode<int>* root, string currentCode, string ArrCodes[])
 	generateCodes(root->left, currentCode + "0", ArrCodes);
 	generateCodes(root->right, currentCode + "1", ArrCodes);
 }
-
+////to prevent memory leaks when finishing compression and decompression
+void deleteTree(TreeNode<int>* root)
+{
+	if (root == NULL)
+		return;
+	deleteTree(root->left);
+	deleteTree(root->right);
+	delete root;
+}
 //bool function to count the frequency of each character in the file
 bool countFreq(string filename, int freq[]) 
 {

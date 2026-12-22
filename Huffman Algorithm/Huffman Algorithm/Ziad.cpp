@@ -175,7 +175,15 @@ void generateCodes(TreeNode<int>* root, string currentCode, string ArrCodes[])
 	generateCodes(root->left, currentCode + "0", ArrCodes);
 	generateCodes(root->right, currentCode + "1", ArrCodes);
 }
-
+////to prevent memory leaks when finishing compression and decompression
+void deleteTree(TreeNode<int>* root)
+{
+	if (root == NULL)
+		return;
+	deleteTree(root->left);
+	deleteTree(root->right);
+	delete root;
+}
 //bool function to count the frequency of each character in the file
 bool countFreq(string filename, int freq[]) 
 {
@@ -208,11 +216,14 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 		cout << "Error:Couldnot open input file" << inputFilename << endl;
 		return false;
 	}
-	ofstream outFile(outputFilename, ios::binary);
-	if (!outFile.is_open())
+	ofstream codFile(outputFilename + ".cod", ios::binary);
+	ofstream comFile(outputFilename + ".com", ios::binary);
+	if (!codFile.is_open() || !comFile.is_open())
 	{
-		cout << "Error:Could not create output file" << outputFilename << endl;
+		cout << "Could not create .cod or .com File" << endl;
 		inFile.close();
+		codFile.close();
+		comFile.close();
 		return false;
 
 
@@ -227,16 +238,16 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 			totalChars += freq[i];
 		}
 	}
-	outFile.write((char*)&uniqueCount, sizeof(uniqueCount));
-	outFile.write((char*)&totalChars, sizeof(totalChars));
+	codFile.write((char*)&uniqueCount, sizeof(uniqueCount));
+	codFile.write((char*)&totalChars, sizeof(totalChars));
 	
 	for (int i = 0; i < 256; i++)
 	{
 		if (freq[i] > 0)
 		{
-			unsigned char ch = (unsigned char)i;
-			outFile.write((char*)&ch, sizeof(ch));
-			outFile.write((char*)&freq[i], sizeof(freq[i]));
+			unsigned char ch = (unsigned char)i; 
+			codFile.write((char*)&ch, sizeof(ch));
+			codFile.write((char*)&freq[i], sizeof(freq[i]));
 		}
 	}
 	unsigned char buffer = 0;
@@ -247,7 +258,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 		string code = ArrCodes[(unsigned char)ch];
 		for (int i = 0; i < code.length(); i++)
 		{
-			buffer = buffer << 1;
+			buffer = buffer << 1; 
 			if (code[i] == '1')
 			{
 				buffer = buffer | 1;
@@ -255,7 +266,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 			bitCount++;
 			if (bitCount == 8)
 			{
-				outFile.write((char*)&buffer, sizeof(buffer));
+				comFile.write((char*)&buffer, sizeof(buffer));
 				buffer = 0;
 				bitCount = 0;
 			}
@@ -264,12 +275,95 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 	if (bitCount > 0)
 	{
 		buffer = buffer << (8 - bitCount);
-		outFile.write((char*)&buffer, sizeof(buffer));
+		comFile.write((char*)&buffer, sizeof(buffer));
 	}
 	inFile.close();
-	outFile.close();
+	codFile.close();
+	comFile.close();
 	return true;
 }
+// decompression function to read the compressed file and reconstruct the original file
+bool decompressFile(string inputFilename, string outputFilename) {
+
+	ifstream codFile(inputFilename + ".cod", ios::binary); // reeding the header file to get the frequency of each character
+	ifstream comFile(inputFilename+ ".com", ios::binary); // reading the data of compressed file
+
+	if (!codFile.is_open()|| !comFile.is_open()) {
+		cout << "Could not open .cod or .com Files For " << inputFilename << endl;
+		codFile.close();
+		comFile.close();
+		return false;
+	}
+	ofstream outFile(outputFilename, ios::binary);
+	if(!outFile.is_open())
+	{
+		cout << "Error:Could not create output file " << outputFilename << endl;
+		codFile.close();
+		comFile.close();
+		return false;
+	}
+	int uniqueCount = 0;
+	int totalCount = 0;
+	codFile.read((char*)&uniqueCount, sizeof(uniqueCount));
+	codFile.read((char*)&totalCount, sizeof(totalCount));
+	if (totalCount == 0) {
+		codFile.close();
+		comFile.close();
+		outFile.close();
+		return true;
+	}
+	int freq[256] = { 0 };
+	for (int i = 0; i < uniqueCount; i++) {
+		unsigned char ch;
+		int count;
+		codFile.read((char*)&ch, sizeof(ch));
+		codFile.read((char*)&count, sizeof(count));
+		freq[ch] = count;
+	}
+	//build the huffman tree of comFile
+	TreeNode<int>* root = buildHuffmanTree(freq);
+		if (root == NULL)
+	{
+		codFile.close();
+		comFile.close();
+		outFile.close();
+		return false;
+	}
+	TreeNode<int>* curr = root;
+	int decodedChars = 0;
+	char byte;
+	while (decodedChars < totalCount && comFile.get(byte)) {
+		unsigned char uByte = (unsigned char)byte;
+		for (int i = 7; i >= 0; i--) {
+			int bit = (uByte >> i) & 1;
+			if (root->left == NULL && root->right == NULL) {
+				outFile.put(root->ch);
+				decodedChars++;
+			}
+			else {
+				if (bit == 0) {
+					curr = curr->left;
+				}
+				else
+					curr = curr->right;
+				if (curr->left == NULL && curr->right == NULL) {
+
+					outFile.put(curr->ch);
+					decodedChars++;
+					curr = root;
+				}
+				}
+				if (decodedChars == totalCount)
+					break;
+			}
+		}
+		deleteTree(root);
+		codFile.close();
+		comFile.close();
+		outFile.close();
+		return true;
+	}
+
 int main() 
 {
 	return 0;

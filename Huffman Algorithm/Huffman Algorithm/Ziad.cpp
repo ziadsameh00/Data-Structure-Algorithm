@@ -200,7 +200,76 @@ bool countFreq(string filename, int freq[])
 	inFile.close();
 	return true;
 }
+bool compressFile(string inputFilename, string outputFilename, int freq[], string ArrCodes[])
+{
+	ifstream inFile(inputFilename, ios::binary);
+	if (!inFile.is_open())
+	{
+		cout << "Error:Couldnot open input file" << inputFilename << endl;
+		return false;
+	}
+	ofstream outFile(outputFilename, ios::binary);
+	if (!outFile.is_open())
+	{
+		cout << "Error:Could not create output file" << outputFilename << endl;
+		inFile.close();
+		return false;
 
+
+	}
+	int uniqueCount = 0;
+	int totalChars = 0;
+	for (int i= 0; i < 256; i++)
+	{
+		if (freq[i] > 0)
+		{
+			uniqueCount++;
+			totalChars += freq[i];
+		}
+	}
+	outFile.write((char*)&uniqueCount, sizeof(uniqueCount));
+	outFile.write((char*)&totalChars, sizeof(totalChars));
+	
+	for (int i = 0; i < 256; i++)
+	{
+		if (freq[i] > 0)
+		{
+			unsigned char ch = (unsigned char)i;
+			outFile.write((char*)&ch, sizeof(ch));
+			outFile.write((char*)&freq, sizeof(freq[i]));
+		}
+	}
+	unsigned char buffer = 0;
+	int bitCount = 0;
+	char ch;
+	while (inFile.get(ch))
+	{
+		string code = ArrCodes[(unsigned char)ch];
+		for (int i = 0; i < code.length(); i++)
+		{
+			buffer = buffer << 1;
+			if (code[i] == '1')
+			{
+				buffer = buffer | 1;
+			}
+			bitCount++;
+			if (bitCount == 8)
+			{
+				outFile.write((char*)&buffer, sizeof(buffer));
+				buffer = 0;
+				bitCount = 0;
+			}
+		}
+	}
+	if (bitCount > 0)
+	{
+		buffer = buffer << (8 - bitCount);
+		outFile.write((char*)&buffer, sizeof(buffer));
+	}
+	inFile.close();
+	outFile.close();
+	return true;
+}
 void main() 
 {
 	

@@ -58,9 +58,9 @@ public:
 	}
 
 	//function to remove the first node in the linked list and return its tree node
-	TreeNode<int>* removeFirst() 
+	TreeNode<int>* removeFirst()
 	{
-		if (header == NULL) 
+		if (header == NULL)
 			return NULL;
 
 		// create a pointer (temp) to the first node in the linkedlist
@@ -105,7 +105,7 @@ public:
 
 	//if the the linked list has only one node
 	//1->NULL
-	bool hasOneNode() 
+	bool hasOneNode()
 	{
 		if (header != NULL && header->next == NULL)
 			return true;
@@ -115,13 +115,13 @@ public:
 };
 
 //function to build the huffman tree from the frequency array
-TreeNode<int>* buildHuffmanTree(int freq[]) 
+TreeNode<int>* buildHuffmanTree(int freq[])
 {
 	SortedLinkedList l;
 
-	for (int i = 0; i < 256; i++) 
+	for (int i = 0; i < 256; i++)
 	{
-		if (freq[i] > 0) 
+		if (freq[i] > 0)
 		{
 			TreeNode<int>* leaf = new TreeNode<int>(freq[i], (unsigned char)i);
 			l.insertsorted(leaf);
@@ -149,14 +149,14 @@ TreeNode<int>* buildHuffmanTree(int freq[])
 	}
 
 	//return the root of the tree
-	return l.removeFirst();  
+	return l.removeFirst();
 }
 
 //function to generate the codes for each character in the tree
-void generateCodes(TreeNode<int>* root, string currentCode, string ArrCodes[]) 
+void generateCodes(TreeNode<int>* root, string currentCode, string ArrCodes[])
 {
 	//the tree is empty
-	if (root == NULL)  
+	if (root == NULL)
 		return;
 
 	//this node hold an actual character and not a parent node
@@ -187,21 +187,21 @@ void deleteTree(TreeNode<int>* root)
 }
 
 //bool function to count the frequency of each character in the file
-bool countFreq(string filename, int freq[]) 
+bool countFreq(string filename, int freq[])
 {
 	//open the file in binary mode
 	ifstream inFile(filename, ios::binary);
 
 	//error message if the file is not opened
-	if (!inFile.is_open()) 
+	if (!inFile.is_open())
 	{
 		cout << "Error: Could not open the file " << filename << endl;
 		return false;
 	}
-	
+
 	//declare ch to read characters from the file and count their frequency
 	char ch;
-	while (inFile.get(ch)) 
+	while (inFile.get(ch))
 	{
 		freq[(unsigned char)ch]++;
 	}
@@ -212,7 +212,7 @@ bool countFreq(string filename, int freq[])
 }
 
 //true if the compress goes successfully, false if it fails
-bool compressFile(string inputFilename, string outputFilename, int freq[], string ArrCodes[]) 
+bool compressFile(string inputFilename, string outputFilename, int freq[], string ArrCodes[])
 {
 	//scan the file and count the frequency of each character
 	ifstream inFile(inputFilename, ios::binary);
@@ -266,7 +266,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 	{
 		string code = ArrCodes[(unsigned char)ch];
 
-		for (int i = 0; i < code.length(); i++) 
+		for (int i = 0; i < code.length(); i++)
 		{
 			buffer = buffer << 1;
 			if (code[i] == '1')
@@ -324,7 +324,7 @@ bool decompressFile(string inputFilename, string outputFilename)
 	codFile.read((char*)&uniqueCount, sizeof(uniqueCount));
 	codFile.read((char*)&totalCount, sizeof(totalCount));
 
-	if (totalCount == 0) 
+	if (totalCount == 0)
 	{
 		codFile.close();
 		comFile.close();
@@ -384,7 +384,7 @@ bool decompressFile(string inputFilename, string outputFilename)
 					curr = root;
 				}
 			}
-			
+
 			if (decodedChars == totalCount)
 			{
 				break;
@@ -399,7 +399,7 @@ bool decompressFile(string inputFilename, string outputFilename)
 	return true;
 }
 
-int main() 
+int main()
 {
 
 	return 0;

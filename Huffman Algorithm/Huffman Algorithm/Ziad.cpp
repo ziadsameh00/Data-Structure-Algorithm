@@ -236,7 +236,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 		{
 			unsigned char ch = (unsigned char)i;
 			outFile.write((char*)&ch, sizeof(ch));
-			outFile.write((char*)&freq, sizeof(freq[i]));
+			outFile.write((char*)&freq[i], sizeof(freq[i]));
 		}
 	}
 	unsigned char buffer = 0;
@@ -270,7 +270,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 	outFile.close();
 	return true;
 }
-void main() 
+int main() 
 {
-	
+	return 0;
 }

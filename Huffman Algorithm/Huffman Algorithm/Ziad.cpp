@@ -398,6 +398,16 @@ bool decompressFile(string inputFilename, string outputFilename)
 	outFile.close();
 	return true;
 }
+	long long getFileSize(const string & name)
+	{
+		ifstream f(name, ios::binary | ios::ate);
+		if (!f.is_open())
+			return-1;
+		long long size = (long long)f.tellg();
+		f.close();
+		return size;
+	}
+	
 
 int main()
 {

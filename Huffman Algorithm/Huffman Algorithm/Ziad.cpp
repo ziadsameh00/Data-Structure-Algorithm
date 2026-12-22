@@ -408,7 +408,15 @@ bool decompressFile(string inputFilename, string outputFilename)
 		f.close();
 		return size;
 	}
-	
+	void copyFile(const string& src, const string& dst)
+	{
+		ifstream in(src, ios::binary);
+		ofstream out(dst, ios::binary);
+		if (in.is_open() && out.is_open())
+			out << in.rdbuf();
+		in.close();
+		out.close();
+	}
 
 int main()
 {

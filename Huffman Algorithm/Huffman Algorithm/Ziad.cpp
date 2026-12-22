@@ -355,14 +355,14 @@ bool decompressFile(string inputFilename, string outputFilename)
 	}
 
 	TreeNode<int>* curr = root;
-	int decodedChars = 0;
+	int decodedChars = 0; 
 	char byte;
 
 	while (decodedChars < totalCount && comFile.get(byte))
 	{
 		unsigned char uByte = (unsigned char)byte;
 
-		for (int i = 7; i >= 0; i--)
+		for (int i = 7; i >= 0; i--) 
 		{
 			int bit = (uByte >> i) & 1;
 
@@ -398,6 +398,41 @@ bool decompressFile(string inputFilename, string outputFilename)
 	comFile.close();
 	outFile.close();
 	return true;
+}
+
+long long getFileSize(const string& filename)
+{
+	ifstream f(filename, ios::binary | ios::ate);
+
+	if(!f.is_open())
+		return -1;
+
+	long long size = (long long)f.tellg();
+	f.close();
+	return size;
+}
+
+void copyFile(const string& src, const string& dst) 
+{
+	ifstream in(src, ios::binary);
+	ofstream out(dst, ios::binary);
+
+	if (in.is_open() && out.is_open())
+	{
+		out << in.rdbuf();
+	}
+	in.close();
+	out.close();
+}
+
+void appendFile(ofstream& out, const string& name)
+{
+	ifstream in(name, ios::binary);
+	if (in.is_open())
+	{
+		out << in.rdbuf();
+	}
+	in.close();
 }
 
 int main()

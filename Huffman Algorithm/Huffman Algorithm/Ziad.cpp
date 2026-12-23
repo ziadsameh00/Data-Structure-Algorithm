@@ -513,9 +513,9 @@ bool compressRecursive(const string& input)
 	cout << "Compression completed in " << rounds << endl;
 	return true;
 }
-	
 
-bool decompressRecursive(const string& inputArg) 
+
+bool decompressRecursive(const string& inputArg)
 {
 	string base = inputArg;
 
@@ -556,9 +556,9 @@ bool decompressRecursive(const string& inputArg)
 		ofstream tmpCod(base + ".dtmp" + to_string(r) + ".cod", ios::binary);
 		tmpCod.write((char*)&uniqcount, sizeof(uniqcount));
 
-		for (int i = 0; i < uniqcount;i++) {
+		for (int i = 0; i < uniqcount; i++) {
 			unsigned char ch;
-			int freq; 
+			int freq;
 			cod.read((char*)&ch, sizeof(ch));
 			cod.read((char*)&freq, sizeof(freq));
 			tmpCod.write((char*)&ch, sizeof(ch));
@@ -575,10 +575,10 @@ bool decompressRecursive(const string& inputArg)
 		copyFile(current, tempBase + ".com");
 		string nextOut;
 
-		if (r == 1) 
+		if (r == 1)
 			nextOut = base;
 		else
-			nextOut=base+".dstep" + to_string(r - 1);
+			nextOut = base + ".dstep" + to_string(r - 1);
 
 		bool ok = decompressFile(tempBase, nextOut);
 

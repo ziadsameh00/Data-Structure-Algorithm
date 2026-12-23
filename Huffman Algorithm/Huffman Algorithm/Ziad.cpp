@@ -435,6 +435,79 @@ void appendFile(ofstream& out, const string& name)
 	in.close();
 }
 
+bool compressRecursive(const string& input) 
+{
+	const int maxRounds = 5;
+
+	long long prevSize=getFileSize(input);
+	if (prevSize == -1)
+	{
+		cout << "Error : could not open " << input << endl;
+		return false;
+	}
+
+	string prev = input;
+	int rounds = 0;
+
+	for (int r = 1; r <= maxRounds; r++) 
+	{
+		int freq[256] = { 0 };
+
+		if (!countFreq(prev, freq))
+			return false;
+
+		TreeNode<int>* root = buildHuffmanTree(freq);
+		string ArrCodes[256];
+		generateCodes(root, "", ArrCodes);
+
+		string tempBase = input + "_temp_round_" + to_string(r);
+		bool ok = compressFile(prev, tempBase, freq, ArrCodes);
+		deleteTree(root);
+
+		if (!ok)
+			return false;
+
+		long long newSize = getFileSize(tempBase + ".com") + getFileSize(tempBase + ".cod");
+		if (newSize >= prevSize) 
+		{
+			remove((tempBase + ".com").c_str());
+			remove((tempBase + ".cod").c_str());
+			break;
+		}
+
+		rounds = r;
+		prev = tempBase + ".com";
+		prevSize = getFileSize(prev);
+
+		ofstream cod(input + ".cod", ios::binary);
+		if (!cod.is_open())
+		{
+			cout << "Error: Could not create .cod file for " << input << endl;
+			return false;
+		}
+		cod.write((char*)&rounds, sizeof(rounds));
+
+		for (int r = 1; r <= rounds; r++) 
+		{
+			appendFile(cod, input + ".temp" + to_string(r) + ".cod");
+		}
+
+		cod.close();
+
+		copyFile(prev, input + ".com");
+
+		for (int r = 1; r <= rounds; r++)
+		{
+			remove((input + ".temp" + to_string(r) + ".com").c_str());
+			remove((input + ".temp" + to_string(r) + ".cod").c_str());
+		}
+
+		cout << "Compression completed in " << rounds << endl;
+		return true;
+	}
+	
+}
+
 int main()
 {
 

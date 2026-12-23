@@ -1,7 +1,7 @@
 #include <iostream>  //for input and output (cin, cout)
 #include<string>  //to declare string variables
 #include<fstream>  //from reading and writing files (ifstream, ofstream)
-#include<cstdio> //for using printf and scanf
+#include<cstdio>  //for remove() which deletes the temporary files
 
 using namespace std; //to use C++ standard library without using std::
 

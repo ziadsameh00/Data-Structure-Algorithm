@@ -562,8 +562,13 @@ bool decompressRecursive(const string& inputArg) {
 	for (int r = rounds; r >= 1; r--) {
 
 		string tempBase = base + ".dtmp" + to_string(r);
-		copyFile(current, tempBase + ".com");
-		string nextOut = (r == 1) ? base : (base + ".dstep" + to_string(r - 1));
+		copyFile(current, tempBase + ".comm");
+		string nextOut;
+
+		if (r == 1) 
+			nextOut = base;
+		else
+			nextOut=base+".dstep" + to_string(r - 1);
 
 		bool ok = decompressFile(tempBase, nextOut);
 

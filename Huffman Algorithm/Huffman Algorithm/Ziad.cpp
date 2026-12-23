@@ -435,11 +435,19 @@ void appendFile(ofstream& out, const string& name)
 	in.close();
 }
 
-bool compressRecursive(const string& input) 
+bool compressRecursive(const string& input)
 {
+	long long originalSize = getFileSize(input);
+
+	if (originalSize < 0)
+	{
+		cout << "Error: could not open " << input << endl;
+		return false;
+	}
+
 	const int maxRounds = 5;
 
-	long long prevSize=getFileSize(input);
+	long long prevSize = getFileSize(input);
 	if (prevSize == -1)
 	{
 		cout << "Error : could not open " << input << endl;
@@ -449,7 +457,7 @@ bool compressRecursive(const string& input)
 	string prev = input;
 	int rounds = 0;
 
-	for (int r = 1; r <= maxRounds; r++) 
+	for (int r = 1; r <= maxRounds; r++)
 	{
 		int freq[256] = { 0 };
 
@@ -468,7 +476,7 @@ bool compressRecursive(const string& input)
 			return false;
 
 		long long newSize = getFileSize(tempBase + ".com") + getFileSize(tempBase + ".cod");
-		if (newSize >= prevSize) 
+		if (newSize >= prevSize)
 		{
 			remove((tempBase + ".com").c_str());
 			remove((tempBase + ".cod").c_str());
@@ -478,37 +486,39 @@ bool compressRecursive(const string& input)
 		rounds = r;
 		prev = tempBase + ".com";
 		prevSize = getFileSize(prev);
-
-		ofstream cod(input + ".cod", ios::binary);
-		if (!cod.is_open())
-		{
-			cout << "Error: Could not create .cod file for " << input << endl;
-			return false;
-		}
-		cod.write((char*)&rounds, sizeof(rounds));
-
-		for (int r = 1; r <= rounds; r++) 
-		{
-			appendFile(cod, input + ".temp" + to_string(r) + ".cod");
-		}
-
-		cod.close();
-
-		copyFile(prev, input + ".com");
-
-		for (int r = 1; r <= rounds; r++)
-		{
-			remove((input + ".temp" + to_string(r) + ".com").c_str());
-			remove((input + ".temp" + to_string(r) + ".cod").c_str());
-		}
-
-		cout << "Compression completed in " << rounds << endl;
-		return true;
 	}
-	
+	ofstream cod(input + ".cod", ios::binary);
+	if (!cod.is_open())
+	{
+		cout << "Error: Could not create .cod file for " << input << endl;
+		return false;
+	}
+	cod.write((char*)&rounds, sizeof(rounds));
+
+	for (int r = 1; r <= rounds; r++)
+	{
+		appendFile(cod, input + "_temp_round_" + to_string(r) + ".cod");
+	}
+
+	cod.close();
+
+	copyFile(prev, input + ".com");
+
+	for (int r = 1; r <= rounds; r++)
+	{
+		remove((input + "_temp_round_" + to_string(r) + ".com").c_str());
+		remove((input + "_temp_round_" + to_string(r) + ".cod").c_str());
+	}
+
+	cout << "Compression completed in " << rounds << endl;
+	return true;
 }
-bool decompressRecursive(const string& inputArg) {
+	
+
+bool decompressRecursive(const string& inputArg) 
+{
 	string base = inputArg;
+
 	if (base.size() > 4 && base.substr(base.size() - 4) == ".com")
 		base = base.substr(0, base.size() - 4);
 
@@ -562,7 +572,7 @@ bool decompressRecursive(const string& inputArg) {
 	for (int r = rounds; r >= 1; r--) {
 
 		string tempBase = base + ".dtmp" + to_string(r);
-		copyFile(current, tempBase + ".comm");
+		copyFile(current, tempBase + ".com");
 		string nextOut;
 
 		if (r == 1) 
@@ -585,8 +595,66 @@ bool decompressRecursive(const string& inputArg) {
 	return true;
 }
 
-int main() {
+int main(int argc, char* argv[])
+{
+	string mode;
+	string fileName;
+
+	if (argc >= 3)
+	{
+		mode = argv[1];
+		fileName = argv[2];
+	}
+	else
+	{
+		cout << "Enter mode (-c, -d, -rc, -rd): ";
+		cin >> mode;
+		cout << "Enter file name: ";
+		getline(cin >> ws, fileName);
+	}
+
+	bool success = false;
+
+	if (mode == "-c")
+	{
+		int freq[256] = { 0 };
+		if (countFreq(fileName, freq))
+		{
+			TreeNode<int>* root = buildHuffmanTree(freq);
+			string ArrCodes[256];
+			generateCodes(root, "", ArrCodes);
+			success = compressFile(fileName, fileName, freq, ArrCodes);
+			deleteTree(root);
+		}
+	}
+	else if (mode == "-d")
+	{
+		string base = fileName;
+		if (base.size() > 4 && base.substr(base.size() - 4) == ".com")
+			base = base.substr(0, base.size() - 4);
+
+		success = decompressFile(base, base);
+	}
+	else if (mode == "-rc")
+	{
+		success = compressRecursive(fileName);
+	}
+	else if (mode == "-rd")
+	{
+		success = decompressRecursive(fileName);
+	}
+	else
+	{
+		cout << "Error: Invalid mode. Use -c, -d, -rc, or -rd." << endl;
+		return 1;
+	}
+
+	if (!success)
+	{
+		cout << "Operation failed." << endl;
+		return 1;
+	}
+
+	cout << "Operation completed successfully." << endl;
 	return 0;
 }
-
-

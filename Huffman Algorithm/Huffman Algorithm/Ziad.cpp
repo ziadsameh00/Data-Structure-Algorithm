@@ -562,7 +562,7 @@ bool decompressRecursive(const string& inputArg) {
 	for (int r = rounds; r >= 1; r--) {
 
 		string tempBase = base + ".dtmp" + to_string(r);
-		copyFile(current, tempBase + ".comm");
+		copyFile(current, tempBase + ".com");
 		string nextOut = (r == 1) ? base : (base + ".dstep" + to_string(r - 1));
 
 		bool ok = decompressFile(tempBase, nextOut);
@@ -580,7 +580,71 @@ bool decompressRecursive(const string& inputArg) {
 	return true;
 }
 
-int main() {
+
+
+
+int main(int argc, char* argv[])
+{
+	string mode;
+	string fileName;
+
+
+	if (argc >= 3)
+	{
+		mode = argv[1];
+		fileName = argv[2];
+	}
+	else
+	{
+		cout << "Enter mode (-c, -d, -rc, -rd): ";
+		cin >> mode;
+		cout << "Enter file name: ";
+		getline(cin >> ws, fileName);
+	}
+
+	bool success = false;
+
+	if (mode == "-c")
+	{
+		int freq[256] = { 0 };
+		if (countFreq(fileName, freq))
+		{
+			TreeNode<int>* root = buildHuffmanTree(freq);
+			string ArrCodes[256];
+			generateCodes(root, "", ArrCodes);
+			success = compressFile(fileName, fileName, freq, ArrCodes);
+			deleteTree(root);
+		}
+	}
+	else if (mode == "-d")
+	{
+		string base = fileName;
+		if (base.size() > 4 && base.substr(base.size() - 4) == ".com")
+			base = base.substr(0, base.size() - 4);
+
+		success = decompressFile(base, base);
+	}
+	else if (mode == "-rc")
+	{
+		success = compressRecursive(fileName);
+	}
+	else if (mode == "-rd")
+	{
+		success = decompressRecursive(fileName);
+	}
+	else
+	{
+		cout << "Error: Invalid mode. Use -c, -d, -rc, or -rd." << endl;
+		return 1;
+	}
+
+	if (!success)
+	{
+		cout << "Operation failed." << endl;
+		return 1;
+	}
+
+	cout << "Operation completed successfully." << endl;
 	return 0;
 }
 

@@ -507,11 +507,86 @@ bool compressRecursive(const string& input)
 	}
 	
 }
+bool decompressRecursive(const string& inputArg) {
+	string base = inputArg;
+	if (base.size() > 4 && base.substr(base.size() - 4) == ".com")
+		base = base.substr(0, base.size() - 4);
 
+	string codName = base + ".cod";
+	string comName = base + ".com";
 
+	ifstream cod(codName, ios::binary);
+	if (!cod.is_open()) {
+		cout << "Error:could not open" << codName << endl;
+		return false;
 
-int main()
-{
+	}
+	int rounds = 0;
+	cod.read((char*)&rounds, sizeof(rounds));
 
+	if (!cod || rounds < 0 || rounds > 5) {
+
+		cout << "Error: corrupted .cod header" << endl;
+		cod.close();
+		return false;
+	}
+
+	if (rounds == 0) {
+		cod.close();
+		copyFile(comName, base);
+		cout << "decompressed ( 0 rounds ) -->" << base << endl;
+		return true;
+
+	}
+
+	for (int r = 1; r <= rounds; r++) {
+		int uniqcount = 0;
+		cod.read((char*)&uniqcount, sizeof(uniqcount));
+
+		ofstream tmpCod(base + ".dtmp" + to_string(r) + ".cod", ios::binary);
+		tmpCod.write((char*)&uniqcount, sizeof(uniqcount));
+
+		for (int i = 0; i < uniqcount;i++) {
+			unsigned char ch;
+			int freq; 
+			cod.read((char*)&ch, sizeof(ch));
+			cod.read((char*)&freq, sizeof(freq));
+			tmpCod.write((char*)&ch, sizeof(ch));
+			tmpCod.write((char*)&freq, sizeof(freq));
+		}
+		tmpCod.close();
+	}
+	cod.close();
+
+	string current = comName;
+	for (int r = rounds; r >= 1; r--) {
+
+		string tempBase = base + ".dtmp" + to_string(r);
+		copyFile(current, tempBase + ".comm");
+		string nextOut;
+
+		if (r == 1) 
+			nextOut = base;
+		else
+			nextOut=base+".dstep" + to_string(r - 1);
+
+		bool ok = decompressFile(tempBase, nextOut);
+
+		remove((tempBase + ".com").c_str());
+		remove((tempBase + ".cod").c_str());
+		if (r < rounds)
+			remove(current.c_str());
+
+		if (!ok)
+			return false;
+		current = nextOut;
+	}
+	cout << "Decompressed (" << rounds << " rounds) --> " << base << endl;
+	return true;
+}
+
+int main() {
 	return 0;
 }
+
+

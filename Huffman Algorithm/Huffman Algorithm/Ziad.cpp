@@ -1,7 +1,7 @@
 #include <iostream>  //for input and output (cin, cout)
 #include<string>  //to declare string variables
 #include<fstream>  //from reading and writing files (ifstream, ofstream)
-#include<cstdio>  //for using printf and scanf
+#include<cstdio>  //for remove() which deletes the temporary files
 
 using namespace std; //to use C++ standard library without using std::
 
@@ -398,6 +398,41 @@ bool decompressFile(string inputFilename, string outputFilename)
 	comFile.close();
 	outFile.close();
 	return true;
+}
+
+long long getFileSize(const string& filename)
+{
+	ifstream f(filename, ios::binary | ios::ate);
+
+	if (!f.is_open())
+		return -1;
+
+	long long size = (long long)f.tellg();
+	f.close();
+	return size;
+}
+
+void copyFile(const string& src, const string& dst)
+{
+	ifstream in(src, ios::binary);
+	ofstream out(dst, ios::binary);
+
+	if (in.is_open() && out.is_open())
+	{
+		out << in.rdbuf();
+	}
+	in.close();
+	out.close();
+}
+
+void appendFile(ofstream& out, const string& name)
+{
+	ifstream in(name, ios::binary);
+	if (in.is_open())
+	{
+		out << in.rdbuf();
+	}
+	in.close();
 }
 
 int main()

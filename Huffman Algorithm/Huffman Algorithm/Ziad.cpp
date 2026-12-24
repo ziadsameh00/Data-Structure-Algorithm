@@ -240,6 +240,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 
 	int uniqueCount = 0;
 	int totalCount = 0;
+	//count unique char and total char in the file
 	for (int i = 0; i < 256; i++)
 	{
 		if (freq[i] > 0)
@@ -252,6 +253,7 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 	codFile.write((char*)&uniqueCount, sizeof(uniqueCount));
 	codFile.write((char*)&totalCount, sizeof(totalCount));
 
+	//write each char and its freq to the .cod file
 	for (int i = 0; i < 256; i++)
 	{
 		if (freq[i] > 0)
@@ -266,18 +268,21 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 	int bitCount = 0;
 	char ch;
 
+	//read each char from input and make huffmantree
 	while (inFile.get(ch))
 	{
 		string code = ArrCodes[(unsigned char)ch];
 
 		for (int i = 0; i < code.length(); i++)
 		{
+			//shift left and add the curr bit
 			buffer = buffer << 1;
 			if (code[i] == '1')
 				buffer = buffer | 1;
 
 			bitCount++;
 
+			//write the byte to .com when the 8 bits are collected
 			if (bitCount == 8)
 			{
 				comFile.write((char*)&buffer, sizeof(buffer));
@@ -287,12 +292,14 @@ bool compressFile(string inputFilename, string outputFilename, int freq[], strin
 		}
 	}
 
+	//padding when does not complete 8 bits 
 	if (bitCount > 0)
 	{
 		buffer = buffer << (8 - bitCount);
 		comFile.write((char*)&buffer, sizeof(buffer));
 	}
 
+	//close all files
 	inFile.close();
 	codFile.close();
 	comFile.close();
